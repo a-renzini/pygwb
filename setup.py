@@ -48,9 +48,9 @@ setup(
         "matplotlib",
         "scipy>=1.8.0,<1.14.0",
         "bilby>=1.4",
-        "gwpy>=3.0.4",
+        "gwpy>=3.0.4,<4",
         "astropy>=5.2",
-        "gwdetchar<2.3.2",
+        "gwdetchar==2.4.0",
         "gwsumm",
         "pycondor",
         "lalsuite>=7.3",
@@ -65,12 +65,10 @@ setup(
         ]
     },
     classifiers=[
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
-    python_requires=">=3.8",
+    python_requires=">=3.11",
 )

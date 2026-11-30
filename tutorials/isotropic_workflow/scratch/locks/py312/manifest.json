@@ -1,0 +1,16 @@
+{
+  "variant": "py312",
+  "environment_name": "condor_fix_py312",
+  "source_prefix": "/home/mai.qiao/.conda/envs/condor_fix_py312",
+  "python_major_minor": "3.12",
+  "platform": "linux-64",
+  "generated_at_utc": "2026-10-20T12:41:13.739413+00:00",
+  "conda_package_count": 422,
+  "all_conda_versions_and_builds_pinned": true,
+  "explicit_lock_includes_md5": true,
+  "pygwb_installed_separately_with_no_deps": true,
+  "pygwb_version": "1.5.2.dev16",
+  "pygwb_source_commit": "b966792987aca4bfbad9fb2abad748fc96e76ccc",
+  "pygwb_wheel": "/home/mai.qiao/work/workplace_codex/postO4_pygwb/conda_env_rebuild/wheels/pygwb-1.5.2.dev16-py3-none-any.whl",
+  "pygwb_wheel_sha256": "afef83f157da64a38fbe586bc1ffdf1aab50236dfc367ae4bfe460be5b8d05f3"
+}

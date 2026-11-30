@@ -56,7 +56,7 @@ class Job(pyJob):
             condorcmds = [
                 f"accounting_group = {accounting_group}",
                 f"accounting_group_user = {ACCOUNTING_GROUP_USER}",
-                f"getenv = True",
+                # f"getenv = True",
                 ]
             condorcmds.extend(extra_lines)
         else:
@@ -119,7 +119,11 @@ class Job(pyJob):
 
         # release if requested memory is too small
         request_memory = f"ifthenelse(isUndefined(MemoryUsage),{request_memory},3*MemoryUsage)"
-        condorcmds.extend(["periodic_release = (HoldReasonCode == 34) && (JobStatus == 5)"])
+        condorcmds.extend(["periodic_hold = (MemoryUsage >= ((RequestMemory) )) && (JobStatus == 2)"])
+        condorcmds.extend([
+            "periodic_release = (HoldReasonCode == 26 || HoldReasonCode == 34 "
+            " || (HoldReasonCode == 3) || HoldReasonCode == 7 ) && (JobStatus == 5)"
+        ])
 
         if retry == None:
             retry = 3
@@ -372,7 +376,8 @@ class Workflow():
             self.get_science_flags()
             sci_flag = DataQualityDict.query_dqsegdb(
                 [self.science_flags[i] for i in self.ifos],
-                self.t0, self.tf
+                self.t0, self.tf,
+                url="https://segments.igwn.org",
                 ).intersection().active
         else:
             # just use provided start and end time
@@ -464,6 +469,10 @@ class IsotropicWorkflow(Workflow):
         output_file = [os.path.join(output_path, f'parameters_{file_tag}_final.ini'),
                        os.path.join(output_path, f'psds_csds_{file_tag}.npz'),
                        os.path.join(output_path, f'point_estimate_sigma_{file_tag}.npz')]
+        try:
+            memory_pygwb_pipe_job = self.config['general']['request_memory']
+        except KeyError:
+            memory_pygwb_pipe_job = '2048MB'
         job = Job(name=name,
                   executable=self.config['executables']['pygwb_pipe'],
                   accounting_group = self.config['general']['accounting_group'],
@@ -473,7 +482,7 @@ class IsotropicWorkflow(Workflow):
                   log=self.dagman.log_dir,
                   arguments=' '.join(args),
                   request_disk='128MB',
-                  request_memory='2048MB',
+                  request_memory=memory_pygwb_pipe_job,
                   output_file=output_file,
                   extra_lines=condor_args,
                   dag=self.dagman)

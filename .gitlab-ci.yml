@@ -18,7 +18,6 @@ stages:
 
 .basic-python: &basic-python
   stage: initial
-  image: python
   before_script:
     - pip install --upgrade pip
   script:
@@ -44,72 +43,37 @@ stages:
           ${script} --help;
       done
 
-.basic-python-38: &basic-python-38
-  stage: initial
-  image: python
-  before_script:
-    - pip install --upgrade pip
-  script:
-    - pip install --ignore-installed .
-    - pip install gwsumm==2.0.1 # have to fix these to continue using py38 due to backwards-incompatible changes in gwsumm/gwpy; should deprecate py38 soon.
-    - pip install lscsoft-glue==3.0.1
-    - cd ..
-    - python -c "import pygwb"
-    - python -c "import pygwb.baseline"
-    - python -c "import pygwb.constants"
-    - python -c "import pygwb.delta_sigma_cut"
-    - python -c "import pygwb.detector"
-    - python -c "import pygwb.network"
-    - python -c "import pygwb.notch"
-    - python -c "import pygwb.orfs"
-    - python -c "import pygwb.parameters"
-    - python -c "import pygwb.pe"
-    - python -c "import pygwb.postprocessing"
-    - python -c "import pygwb.preprocessing"
-    - python -c "import pygwb.simulator"
-    - python -c "import pygwb.spectral"
-    - python -c "import pygwb.statistical_checks"
-    - python -c "import pygwb.util"
-    - for script in $(pip show -f pygwb | grep "bin\/" | xargs -I {} basename {}); do
-          ${script} --help;
-      done
-
-basic-3.8:
-  <<: *basic-python-38
-  image: python:3.8
-
-basic-3.9:
+basic-3.11:
   <<: *basic-python
-  image: python:3.9
+  image: python:3.11
 
-basic-3.10:
+basic-3.12:
   <<: *basic-python
-  image: python:3.10
+  image: python:3.12
 
 
 .precommits-python: &precommits-python
   stage: initial
-  image: python
   script:
     - pip install --upgrade pip
     - pip install .
     - pip install pre-commit
 
-    # Run precommits (black, flake8, spellcheck, isort, no merge conflicts, etc)
+    # Run the repository's configured pre-commit hooks.
     - pre-commit run --files pygwb/*.py --verbose --show-diff-on-failure
     - pre-commit run --files pygwb_pipe/*.py --verbose --show-diff-on-failure
     - pre-commit run --files test/*.py --verbose --show-diff-on-failure
     - pre-commit run --files tutorials/*.py --verbose --show-diff-on-failure
+    - pre-commit run --files tutorials/isotropic_workflow/scratch/*.py --verbose --show-diff-on-failure
     - pre-commit run --files *.py --verbose --show-diff-on-failure
 
-precommits-py3.8:
+precommits-py3.12:
   <<: *precommits-python
-  image: python:3.8
+  image: python:3.12
 
 
 .test-python: &test-python
   stage: test
-  image: python
   before_script:
     - pip install --upgrade pip setuptools
     - pip install pytest pytest-cov coverage-badge
@@ -117,9 +81,9 @@ precommits-py3.8:
     - pip install .
     - pytest --cov=pygwb --cov-config=.coveragerc
 
-python-3.8:
+python-3.11:
   <<: *test-python
-  image: python:3.8
+  image: python:3.11
   after_script:
     - coverage html
     - coverage xml
@@ -133,17 +97,13 @@ python-3.8:
       - htmlcov/
     expire_in: 30 days
 
-python-3.9:
+python-3.12:
   <<: *test-python
-  image: python:3.9
+  image: python:3.12
 
-python-3.10:
-  <<: *test-python
-  image: python:3.10
-
-workflow:
+isotropic-workflow-3.11:
   stage: test
-  image: python:3.10
+  image: python:3.11
   before_script:
     - pip install --upgrade pip setuptools
   script:
@@ -153,12 +113,12 @@ workflow:
 
 documentation:
   stage: documentation
-  image: python:3.8
+  image: python:3.12
   before_script:
     - apt-get -yqq update
     - apt-get -yqq install pandoc
     - pip install --upgrade pip setuptools
-    - pip install ipykernel ipython==8.12.0 jupyter
+    - pip install ipykernel ipython jupyter
     - pip install sphinx numpydoc nbsphinx sphinx_rtd_theme sphinx-tabs autodoc ipython-genutils
     - pip install .
 
@@ -178,7 +138,7 @@ documentation:
 pages:
   stage: deploy
   dependencies:
-    - python-3.8
+    - python-3.11
     - documentation
   script:
     - mkdir public/
